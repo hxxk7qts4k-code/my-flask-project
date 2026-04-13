@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Content History{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <!-- Кнопка возвращения -->
+    <div class="mb-4">
+        <button class="btn btn-secondary" onclick="history.back()">
+            <i class="fas fa-arrow-left me-2"></i>Back
+        </button>
+    </div>
+
+    <h1 class="mb-4"><i class="fas fa-history me-2"></i>Content History</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Фильтр по статусу -->
+    <div class="mb-4">
+        <label for="status_filter" class="form-label">Filter by Status:</label>
+        <select id="status_filter" class="form-select w-auto d-inline-block" onchange="filterContent(this)">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="accepted" {% if status_filter == 'accepted' %}selected{% endif %}>Accepted</option>
+            <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+    </div>
+    
+    {% if contents %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Campaign</th>
+                        <th>Content URL</th>
+                        <th>Views</th>
+                        <th>Original Reward</th>
+                        <th>Brand Relevance</th>
+                        <th>Final Reward</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for content in contents %}
+                    <tr>
+                        <td>{{ content.campaign_title }}</td>
+                        <td><a href="{{ content.content_url }}" target="_blank">{{ content.content_url }}</a></td>
+                        <td>{{ content.views }}</td>
+                        {% if content.status == 'accepted' %}
+                        <td>${{ "%.2f"|format(content.reward) }}</td>
+                        <td>{{ "%.1f"|format(content.brand_relevance|default(1.0, true)) }}</td>
+                        <td>${{ "%.2f"|format(content.reward * (content.brand_relevance|default(1.0, true))) }}</td>
+                        {% else %}
+                        <td>${{ "%.2f"|format(content.reward) }}</td>
+                        <td>
+                            {% if current_user.role == 'sponsor' and content.status == 'pending' %}
+                            <div class="d-flex align-items-center">
+                                <input type="number" 
+                                       class="form-control form-control-sm me-2" 
+                                       id="br_input_{{ content.id }}"
+                                       min="0" 
+                                       max="1" 
+                                       step="0.1" 
+                                       value="{{ content.brand_relevance|default(1.0, true)|round(1) }}"
+                                       style="width: 80px;"
+                                       onchange="updateFinalReward({{ content.id }}, this.value)">
+                                <input type="range" 
+                                       class="form-range" 
+                                       id="br_slider_{{ content.id }}"
+                                       min="0" 
+                                       max="1" 
+                                       step="0.1" 
+                                       value="{{ content.brand_relevance|default(1.0, true)|round(1) }}"
+                                       style="width: 100px;"
+                                       oninput="updateBRInput({{ content.id }}, this.value)">
+                            </div>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>$<span id="final_reward_{{ content.id }}">{{ "%.2f"|format(content.reward * (content.brand_relevance|default(1.0, true))) }}</span></td>
+                        {% endif %}
+                        <td>
+                            <span class="badge {% if content.status == 'accepted' %}bg-success{% elif content.status == 'rejected' %}bg-danger{% else %}bg-warning{% endif %}">
+                                {{ content.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% if content.comment %}
+                    <tr>
+                        <td colspan="7" class="comment-cell">
+                            <strong>Comment:</strong> <span class="comment-text">{{ content.comment }}</span>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted"><i class="fas fa-info-circle me-2"></i>No content submitted yet.</p>
+    {% endif %}
+</div>
+
+<!-- JavaScript для фильтрации и обновления финальной награды -->
+<script>
+    function filterContent(selectElement) {
+        const baseUrl = "{{ url_for('routes.content_history') }}";
+        const filterValue = encodeURIComponent(selectElement.value);
+        window.location.href = `${baseUrl}?status_filter=${filterValue}`;
+    }
+
+    function updateBRInput(contentId, value) {
+        const input = document.getElementById(`br_input_${contentId}`);
+        input.value = value;
+        updateFinalReward(contentId, value);
+    }
+
+    function updateFinalReward(contentId, br) {
+        // Get original reward from the table cell
+        const originalReward = parseFloat(document.querySelector(`#final_reward_${contentId}`).textContent.replace('$', ''));
+        
+        // Calculate and update final reward
+        const finalReward = (originalReward * parseFloat(br)).toFixed(2);
+        document.getElementById(`final_reward_${contentId}`).textContent = finalReward;
+    }
+</script>
+
+<style>
+    .comment-cell {
+        background: rgba(var(--bs-light-rgb), 0.5);
+        color: var(--bs-dark);
+    }
+    
+    [data-bs-theme="dark"] .comment-cell {
+        background: rgba(var(--bs-dark-rgb), 0.5);
+        color: var(--bs-light);
+    }
+    
+    .comment-text {
+        color: var(--bs-dark);
+    }
+    
+    [data-bs-theme="dark"] .comment-text {
+        color: var(--bs-light);
+        opacity: 0.9;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} - Content Rewards</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --text-color: #333;
+            --bg-color: #f8f9fa;
+            --card-bg: #fff;
+            --sidebar-width: 250px;
+            --sidebar-collapsed-width: 70px;
+            --header-height: 60px;
+            --border-radius: 10px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        [data-bs-theme="dark"] {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --text-color: #e6e6e6;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        #sidebar {
+            position: fixed;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--card-bg);
+            border-right: 1px solid rgba(0,0,0,0.1);
+            transition: var(--transition);
+            z-index: 1000;
+            overflow-x: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        #sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+        
+        .sidebar-logo {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-logo i {
+            font-size: 1.5rem;
+            margin-right: 0.8rem;
+            color: var(--primary-color);
+        }
+        
+        .sidebar-logo span {
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        
+        #sidebar.collapsed .sidebar-logo span {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: var(--transition);
+            border-radius: 8px;
+            margin: 0.25rem 0.75rem;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .nav-item i {
+            font-size: 1.1rem;
+            min-width: 30px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .nav-item span {
+            transition: var(--transition);
+            white-space: nowrap;
+            opacity: 1;
+        }
+        
+        #sidebar.collapsed .nav-item span {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        
+        .nav-divider {
+            margin: 1rem 0.75rem;
+            height: 1px;
+            background-color: rgba(0,0,0,0.1);
+        }
+        
+        .nav-label {
+            padding: 0.5rem 1.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-top: 1rem;
+        }
+        
+        #sidebar.collapsed .nav-label {
+            opacity: 0;
+        }
+        
+        #main-content {
+            margin-left: var(--sidebar-width);
+            transition: var(--transition);
+            min-height: 100vh;
+            padding: calc(var(--header-height) + 20px) 20px 20px;
+        }
+        
+        #main-content.expanded {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+        
+        .top-header {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: var(--sidebar-width);
+            height: var(--header-height);
+            background-color: var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 999;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+        
+        .top-header.expanded {
+            left: var(--sidebar-collapsed-width);
+        }
+        
+        .header-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .btn-sidebar-toggle {
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        
+        .btn-sidebar-toggle:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .user-dropdown {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .dropdown-menu {
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: none;
+            padding: 0.5rem 0;
+            min-width: 200px;
+        }
+        
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-color);
+        }
+        
+        .dropdown-item i {
+            width: 18px;
+        }
+        
+        .page-content {
+            padding: 1.5rem;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .metric-value {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .badge {
+            font-weight: 500;
+            padding: 0.35em 0.65em;
+            border-radius: 6px;
+        }
+        
+        .flash-messages {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 350px;
+        }
+        
+        .alert {
+            box-shadow: var(--shadow);
+            border-radius: var(--border-radius);
+            margin-bottom: 0.75rem;
+            border: none;
+        }
+        
+        @media (max-width: 768px) {
+            #sidebar {
+                transform: translateX(-100%);
+            }
+            
+            #sidebar.mobile-shown {
+                transform: translateX(0);
+            }
+            
+            #main-content, .top-header {
+                margin-left: 0 !important;
+                left: 0 !important;
+            }
+            
+            .mobile-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: rgba(0,0,0,0.5);
+                z-index: 999;
+                display: none;
+            }
+            
+            .mobile-overlay.shown {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-award"></i>
+            <span>Content Rewards</span>
+        </div>
+        
+        {% if current_user.is_authenticated %}
+            {% if current_user.role == 'creator' %}
+                <div class="nav-label">Creator Tools</div>
+                <a href="{{ url_for('routes.creator_dashboard') }}" class="nav-item {% if request.endpoint == 'routes.creator_dashboard' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('routes.content_history') }}" class="nav-item {% if request.endpoint == 'routes.content_history' %}active{% endif %}">
+                    <i class="fas fa-history"></i>
+                    <span>Content History</span>
+                </a>
+            {% elif current_user.role == 'sponsor' %}
+                <div class="nav-label">Sponsor Tools</div>
+                <a href="{{ url_for('routes.sponsor_dashboard') }}" class="nav-item {% if request.endpoint == 'routes.sponsor_dashboard' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('routes.create_campaign') }}" class="nav-item {% if request.endpoint == 'routes.create_campaign' %}active{% endif %}">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Create Campaign</span>
+                </a>
+            {% endif %}
+            
+            <div class="nav-divider"></div>
+            
+            <div class="nav-label">Account</div>
+            <a href="{{ url_for('routes.profile', username=current_user.username) }}" class="nav-item {% if request.endpoint == 'routes.profile' and profile_username == current_user.username %}active{% endif %}">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="{{ url_for('routes.settings') }}" class="nav-item {% if request.endpoint == 'routes.settings' %}active{% endif %}">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}" class="nav-item {% if request.endpoint == 'auth.login' %}active{% endif %}">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Login</span>
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="nav-item {% if request.endpoint == 'auth.register' %}active{% endif %}">
+                <i class="fas fa-user-plus"></i>
+                <span>Register</span>
+            </a>
+        {% endif %}
+    </div>
+    
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+    
+    <div class="top-header">
+        <div class="header-title">
+            <button class="btn-sidebar-toggle" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <span class="ms-3">{% block header_title %}Dashboard{% endblock %}</span>
+        </div>
+        
+                    {% if current_user.is_authenticated %}
+        <div class="user-menu">
+            <div class="dropdown user-dropdown">
+                <div class="d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                    <div class="user-avatar">
+                        {% if current_user.avatar %}
+                            <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar) }}" alt="{{ current_user.username }}" class="img-fluid rounded-circle" style="width: 36px; height: 36px; object-fit: cover;">
+                    {% else %}
+                            {{ current_user.username[0]|upper }}
+                    {% endif %}
+                    </div>
+                    <span class="d-none d-md-block">{{ current_user.username }}</span>
+                    <i class="fas fa-chevron-down small"></i>
+                </div>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{{ url_for('routes.profile', username=current_user.username) }}"><i class="fas fa-user"></i> Profile</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('routes.settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div id="main-content">
+        <div class="container-fluid">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                            <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show" role="alert">
+                                <i class="fas fa-{{ 'check' if category == 'success' else 'exclamation-triangle' }} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+            
+        {% block content %}{% endblock %}
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        const topHeader = document.querySelector('.top-header');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const mobileOverlay = document.getElementById('mobile-overlay');
+        
+        function toggleSidebar() {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            topHeader.classList.toggle('expanded');
+            
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('mobile-shown');
+                mobileOverlay.classList.toggle('shown');
+            }
+        }
+        
+        sidebarToggle.addEventListener('click', toggleSidebar);
+        mobileOverlay.addEventListener('click', toggleSidebar);
+        
+        // Theme switcher
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+        
+        // Check for saved theme preference or use user's system preference
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            setTheme(savedTheme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            setTheme('dark');
+        } else {
+            setTheme('light');
+        }
+        
+        // Handle responsive behavior
+        function handleResponsiveLayout() {
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('collapsed');
+                sidebar.classList.remove('mobile-shown');
+                mainContent.classList.add('expanded');
+                topHeader.classList.add('expanded');
+                mobileOverlay.classList.remove('shown');
+            }
+        }
+        
+        window.addEventListener('resize', handleResponsiveLayout);
+        handleResponsiveLayout();
+    </script>
+</body>
+</html>

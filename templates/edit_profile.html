@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile - {{ user.username }}{% endblock %}
+{% block content %}
+    <h1><i class="fas fa-edit me-2"></i>Edit Profile</h1>
+    
+    <form method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label for="bio" class="form-label"><i class="fas fa-info-circle me-1"></i>Bio</label>
+            <textarea class="form-control" id="bio" name="bio" rows="3">{{ user.bio or '' }}</textarea>
+        </div>
+        <div class="mb-3">
+            <label for="avatar" class="form-label"><i class="fas fa-image me-1"></i>Avatar</label>
+            <input type="file" class="form-control" id="avatar" name="avatar">
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save Changes</button>
+        <a href="{{ url_for('routes.profile', username=current_user.username) }}" class="btn btn-secondary ms-2"><i class="fas fa-arrow-left me-1"></i>Cancel</a>
+    </form>
+{% endblock %}

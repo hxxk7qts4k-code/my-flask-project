@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Submit Content for {{ campaign.title }}{% endblock %}
+{% block content %}
+    <h1>Submit Content for {{ campaign.title }}</h1>
+    <form method="POST" class="mb-3">
+        <div class="mb-3">
+            <input type="url" name="content_url" class="form-control" placeholder="YouTube Video URL" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+    <div class="nav-links">
+        <a href="{{ url_for('routes.creator_dashboard') }}">Back to Dashboard</a>
+    </div>
+{% endblock %}

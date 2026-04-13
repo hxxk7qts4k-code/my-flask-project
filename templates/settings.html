@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block header_title %}Account Settings{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card">
+            <div class="list-group list-group-flush">
+                <a href="{{ url_for('routes.settings', tab='account') }}" 
+                   class="list-group-item list-group-item-action d-flex align-items-center gap-2 {% if active_tab == 'account' %}active{% endif %}">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Account Security</span>
+                </a>
+                <a href="{{ url_for('routes.settings', tab='appearance') }}" 
+                   class="list-group-item list-group-item-action d-flex align-items-center gap-2 {% if active_tab == 'appearance' %}active{% endif %}">
+                    <i class="fas fa-paint-brush"></i>
+                    <span>Appearance</span>
+                </a>
+                <a href="{{ url_for('routes.settings', tab='payments') }}" 
+                   class="list-group-item list-group-item-action d-flex align-items-center gap-2 {% if active_tab == 'payments' %}active{% endif %}">
+                    <i class="fas fa-wallet"></i>
+                    <span>Payments</span>
+                </a>
+                <a href="{{ url_for('routes.settings', tab='transactions') }}" 
+                   class="list-group-item list-group-item-action d-flex align-items-center gap-2 {% if active_tab == 'transactions' %}active{% endif %}">
+                    <i class="fas fa-history"></i>
+                    <span>Transaction History</span>
+                </a>
+                <a href="{{ url_for('routes.settings', tab='connected_accounts') }}" 
+                   class="list-group-item list-group-item-action d-flex align-items-center gap-2 {% if active_tab == 'connected_accounts' %}active{% endif %}">
+                    <i class="fas fa-link"></i>
+                    <span>Connected Accounts</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-body">
+                {% if active_tab == 'account' %}
+                    <h5 class="card-title">Account Security</h5>
+                    <hr>
+                    <form>
+                        <h6 class="mb-3">Change Password</h6>
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label">Current Password</label>
+                            <input type="password" class="form-control" id="currentPassword" placeholder="Enter current password">
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPassword" placeholder="Enter new password">
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm new password">
+                        </div>
+                        <button type="button" class="btn btn-primary">Update Password</button>
+                    </form>
+                    
+                    <div class="mt-4 pt-4 border-top">
+                        <h6 class="mb-3">Account Deletion</h6>
+                        <p class="text-muted">Once you delete your account, there is no going back. Please be certain.</p>
+                        <button type="button" class="btn btn-danger">Delete Account</button>
+                    </div>
+                    
+                {% elif active_tab == 'appearance' %}
+                    <h5 class="card-title">Appearance Settings</h5>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="form-label">Theme</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="themeOption" id="themeLight" value="light" onclick="setTheme('light')">
+                                <label class="form-check-label" for="themeLight">
+                                    Light
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="themeOption" id="themeDark" value="dark" onclick="setTheme('dark')">
+                                <label class="form-check-label" for="themeDark">
+                                    Dark
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="themeOption" id="themeSystem" value="system" checked>
+                                <label class="form-check-label" for="themeSystem">
+                                    System Default
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> 
+                        Your theme preference will be saved across sessions.
+                    </div>
+                    
+                {% elif active_tab == 'payments' %}
+                    <h5 class="card-title">Payment Settings</h5>
+                    <hr>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card balance-card">
+                                <div class="card-body">
+                                    <div class="balance-label">Current Balance</div>
+                                    <div class="balance-value">${{ "%.2f"|format(current_user.balance|default(0, true)) }}</div>
+                                    <p class="card-text small text-muted">Last updated: Today</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h6 class="mb-3">Deposit Funds</h6>
+                    <form class="mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="amount" class="form-label">Amount</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="amount" placeholder="0.00" min="1">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="paymentMethod" class="form-label">Payment Method</label>
+                                <select class="form-select" id="paymentMethod">
+                                    <option selected>Credit Card</option>
+                                    <option>PayPal</option>
+                                    <option>Bank Transfer</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <button type="button" class="btn btn-primary">Deposit</button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <h6 class="mb-3">Payout Settings</h6>
+                    <form>
+                        <div class="mb-3">
+                            <label for="payoutMethod" class="form-label">Preferred Payout Method</label>
+                            <select class="form-select" id="payoutMethod">
+                                <option selected>PayPal</option>
+                                <option>Bank Transfer</option>
+                                <option>Crypto Wallet</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="payoutEmail" class="form-label">PayPal Email</label>
+                            <input type="email" class="form-control" id="payoutEmail" placeholder="your-email@example.com">
+                        </div>
+                        <div class="mb-3">
+                            <label for="autoPayoutThreshold" class="form-label">Auto Payout Threshold</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="autoPayoutThreshold" placeholder="50.00" min="50">
+                            </div>
+                            <div class="form-text">We'll automatically process a payout when your balance reaches this threshold.</div>
+                        </div>
+                        <button type="button" class="btn btn-primary">Save Payout Settings</button>
+                    </form>
+                
+                {% elif active_tab == 'transactions' %}
+                    <h5 class="card-title">Transaction History</h5>
+                    <hr>
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Search transactions..." aria-label="Search transactions">
+                            <button class="btn btn-outline-secondary" type="button">Search</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2023-06-15</td>
+                                    <td>Campaign Reward</td>
+                                    <td><span class="badge bg-success">Credit</span></td>
+                                    <td class="text-success">+$25.00</td>
+                                    <td><span class="badge bg-success">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>2023-06-12</td>
+                                    <td>Deposit</td>
+                                    <td><span class="badge bg-success">Credit</span></td>
+                                    <td class="text-success">+$100.00</td>
+                                    <td><span class="badge bg-success">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>2023-06-10</td>
+                                    <td>Campaign Budget</td>
+                                    <td><span class="badge bg-danger">Debit</span></td>
+                                    <td class="text-danger">-$50.00</td>
+                                    <td><span class="badge bg-success">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>2023-06-05</td>
+                                    <td>Withdrawal to PayPal</td>
+                                    <td><span class="badge bg-danger">Debit</span></td>
+                                    <td class="text-danger">-$75.00</td>
+                                    <td><span class="badge bg-warning">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td>2023-06-01</td>
+                                    <td>Campaign Reward</td>
+                                    <td><span class="badge bg-success">Credit</span></td>
+                                    <td class="text-success">+$32.50</td>
+                                    <td><span class="badge bg-success">Completed</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <nav aria-label="Transaction history pagination" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
+                            </li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                {% elif active_tab == 'connected_accounts' %}
+                    <h5 class="card-title">Connected Accounts</h5>
+                    <hr>
+                    <div class="mb-4">
+                        <p class="text-muted">Connect your social media accounts to enhance your profile and access additional features.</p>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <!-- Instagram -->
+                        <div class="col-md-6">
+                            <div class="card connected-account-card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="social-icon instagram">
+                                            <i class="fab fa-instagram"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Instagram</h6>
+                                            <p class="text-muted small mb-0">Connect your Instagram account</p>
+                                        </div>
+                                        <button class="btn btn-outline-primary">Connect</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- TikTok -->
+                        <div class="col-md-6">
+                            <div class="card connected-account-card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="social-icon tiktok">
+                                            <i class="fab fa-tiktok"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">TikTok</h6>
+                                            <p class="text-muted small mb-0">Connect your TikTok account</p>
+                                        </div>
+                                        <button class="btn btn-outline-primary">Connect</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Facebook -->
+                        <div class="col-md-6">
+                            <div class="card connected-account-card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="social-icon facebook">
+                                            <i class="fab fa-facebook-f"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Facebook</h6>
+                                            <p class="text-muted small mb-0">Connect your Facebook account</p>
+                                        </div>
+                                        <button class="btn btn-outline-primary">Connect</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- YouTube -->
+                        <div class="col-md-6">
+                            <div class="card connected-account-card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="social-icon youtube">
+                                            <i class="fab fa-youtube"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">YouTube</h6>
+                                            <p class="text-muted small mb-0">Connect your YouTube channel</p>
+                                        </div>
+                                        <button class="btn btn-outline-primary">Connect</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <style>
+                        .connected-account-card {
+                            transition: transform 0.2s, box-shadow 0.2s;
+                            border: none;
+                            border-radius: 12px;
+                            background: var(--bs-light);
+                        }
+                        
+                        [data-bs-theme="dark"] .connected-account-card {
+                            background: rgba(var(--bs-dark-rgb), 0.8);
+                            border: 1px solid rgba(var(--bs-light-rgb), 0.1);
+                        }
+                        
+                        .connected-account-card:hover {
+                            transform: translateY(-3px);
+                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                        }
+                        
+                        [data-bs-theme="dark"] .connected-account-card:hover {
+                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                        }
+                        
+                        .social-icon {
+                            width: 48px;
+                            height: 48px;
+                            border-radius: 12px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: 1.5rem;
+                            color: white;
+                        }
+                        
+                        .social-icon.instagram {
+                            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+                        }
+                        
+                        .social-icon.tiktok {
+                            background: #000000;
+                        }
+                        
+                        .social-icon.facebook {
+                            background: #1877f2;
+                        }
+                        
+                        .social-icon.youtube {
+                            background: #ff0000;
+                        }
+                    </style>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set the correct theme option based on current setting
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'dark') {
+            document.getElementById('themeDark').checked = true;
+        } else if (currentTheme === 'light') {
+            document.getElementById('themeLight').checked = true;
+        } else {
+            document.getElementById('themeSystem').checked = true;
+        }
+        
+        // System theme option
+        document.getElementById('themeSystem').addEventListener('change', function() {
+            if (this.checked) {
+                localStorage.removeItem('theme');
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    setTheme('dark');
+                } else {
+                    setTheme('light');
+                }
+            }
+        });
+    });
+</script>
+
+<style>
+    .balance-card {
+        background: var(--bs-light);
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    [data-bs-theme="dark"] .balance-card {
+        background: rgba(var(--bs-dark-rgb), 0.8);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(var(--bs-light-rgb), 0.1);
+    }
+    
+    .balance-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+    
+    [data-bs-theme="dark"] .balance-card:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    
+    .balance-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--bs-dark);
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.5px;
+    }
+    
+    [data-bs-theme="dark"] .balance-value {
+        color: var(--bs-light);
+    }
+    
+    .balance-label {
+        font-size: 1rem;
+        color: var(--bs-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+    
+    [data-bs-theme="dark"] .balance-label {
+        color: var(--bs-light);
+        opacity: 0.9;
+    }
+</style>
+{% endblock %} 

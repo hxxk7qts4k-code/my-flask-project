@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block header_title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title text-center mb-4">Register with</h5>
+                    
+                    <!-- Social registration buttons -->
+                    <div class="d-grid gap-3 mb-4">
+                        <button class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2">
+                            <div class="social-icon instagram">
+                                <i class="fab fa-instagram"></i>
+                            </div>
+                            <span>Instagram</span>
+                        </button>
+                        <button class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2">
+                            <div class="social-icon tiktok">
+                                <i class="fab fa-tiktok"></i>
+                            </div>
+                            <span>TikTok</span>
+                        </button>
+                        <button class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2">
+                            <div class="social-icon facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </div>
+                            <span>Facebook</span>
+                        </button>
+                        <button class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2">
+                            <div class="social-icon youtube">
+                                <i class="fab fa-youtube"></i>
+                            </div>
+                            <span>YouTube</span>
+                        </button>
+                    </div>
+                    
+                    <div class="divider d-flex align-items-center mb-4">
+                        <div class="line flex-grow-1"></div>
+                        <div class="mx-3 text-muted">or</div>
+                        <div class="line flex-grow-1"></div>
+                    </div>
+                    
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="role" class="form-label">Role</label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="creator">Creator</option>
+                                <option value="sponsor">Sponsor</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Register</button>
+                    </form>
+                    
+                    <div class="text-center mt-3">
+                        <p class="mb-0">Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .divider {
+        position: relative;
+    }
+    
+    .line {
+        height: 1px;
+        background-color: var(--bs-border-color);
+    }
+    
+    .btn-outline-primary {
+        border-width: 2px;
+        padding: 0.75rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-outline-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    [data-bs-theme="dark"] .btn-outline-primary:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    .btn-outline-primary i {
+        font-size: 1.2rem;
+    }
+    
+    .social-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+    }
+    
+    .social-icon.instagram {
+        background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
+    
+    .social-icon.tiktok {
+        background: #000000;
+    }
+    
+    .social-icon.facebook {
+        background: #1877f2;
+    }
+    
+    .social-icon.youtube {
+        background: #ff0000;
+    }
+</style>
+{% endblock %}
